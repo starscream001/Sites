@@ -20,17 +20,17 @@ const putStore=(key,value) => {try{localStorage.setItem(key,JSON.stringify(value
 const progress = getStore('qa-edition-progress', {});
 let current = {}, first = true;
 const label = (n) => String(n).padStart(2,'0');
-function themeName(){return root.dataset.theme || 'dark'}
+function themeName(){return root.dataset.theme || 'light'}
 function updateTheme(){
   const dark=themeName()==='dark';
   const el=document.querySelector('#theme-toggle');
   const value=dark?'Включить светлую тему':'Включить тёмную тему';
   el.setAttribute('aria-label',value); el.title=value;
-  document.querySelector('meta[name=theme-color]').content=dark?'#0b1016':'#f6f8fa';
+  document.querySelector('meta[name=theme-color]').content=dark?'#191818':'#242323';
 }
 document.querySelector('#theme-toggle').addEventListener('click',()=>{
   root.dataset.theme=themeName()==='dark'?'light':'dark';
-  try{localStorage.setItem('qa-edition-theme',root.dataset.theme)}catch{}
+  try{localStorage.setItem('qa-editorial-theme',root.dataset.theme)}catch{}
   updateTheme();
 });
 
@@ -46,13 +46,10 @@ const groups = [
   {name:'Практика',en:'03 / PRACTICE',ids:[8,9],desc:'Тестирование от начала до конца и профессиональный рост.'},
   {name:'ИИ в работе',en:'04 / AI LAB',ids:[10],desc:'Агенты, SDD и практический сценарий от спецификации до проверок.'}
 ];
-const diagram = `<svg viewBox="0 0 400 288" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Схема маршрута от требования до результата">
-<defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="currentColor" opacity=".22"/></pattern></defs>
-<rect x="1" y="1" width="398" height="286" rx="3" stroke="currentColor" opacity=".38"/><rect x="14" y="14" width="372" height="260" fill="url(#dots)"/>
-<path d="M43 194h67c22 0 35-14 35-35V97c0-17 10-27 27-27h70c19 0 34 15 34 34v37c0 14 11 25 25 25h50" stroke="currentColor" stroke-width="2" stroke-linecap="round" class="route-draw"/>
-<path d="M145 148h65c19 0 35 16 35 35s16 35 35 35h69" stroke="currentColor" opacity=".55" stroke-width="1.5" stroke-dasharray="4 6"/>
-<circle cx="43" cy="194" r="9" fill="var(--hero-art)" stroke="currentColor" stroke-width="2"/><circle cx="145" cy="148" r="8" fill="var(--hero-art)" stroke="currentColor" stroke-width="2"/><circle cx="276" cy="126" r="8" fill="var(--hero-art)" stroke="currentColor" stroke-width="2"/><rect x="341" y="155" width="22" height="22" rx="4" fill="currentColor"/><path d="m347 166 3 3 7-7" stroke="var(--hero-art)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="343" y="211" width="14" height="14" rx="2" fill="var(--hero-art)" stroke="currentColor" opacity=".7"/>
-<g fill="currentColor" font-family="monospace" font-size="9.5" letter-spacing="1"><text x="30" y="223">ВХОД</text><text x="177" y="59">ПРОВЕРКА</text><text x="312" y="150">PASS</text><text x="305" y="236">FAIL</text><text x="28" y="34" opacity=".65">FIG. 01</text></g></svg>`;
+const diagram = `<svg viewBox="0 0 180 180" fill="none" aria-hidden="true">
+<circle cx="90" cy="90" r="76" stroke="currentColor" stroke-width="10"/>
+<path d="M52 64h76v51H52zM52 77h76M59 71h2m5 0h2m5 0h2M78 95l9 8 16-17" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>`;
 function readRoute(){
   const bits=location.hash.replace(/^#\/?/,'').split('/').filter(Boolean);
   let id;try{id=decodeURIComponent(bits[0]||'')}catch{}
@@ -68,12 +65,12 @@ function stats(mod){
 }
 function plural(n,forms){const m=n%100,d=n%10;return m>=11&&m<=19?forms[2]:d===1?forms[0]:d>=2&&d<=4?forms[1]:forms[2]}
 function home(){
-  const art=make('div','hero-art');art.innerHTML=diagram;
+  const art=make('div','hero-art');art.innerHTML=diagram;art.append(make('span','hero-stamp','QA LAB'),make('span','hero-stamp-caption','ПРАКТИКУМ / 01—11'));art.setAttribute('aria-hidden','true');
   const info=make('div','hero-copy');
   const total=course.reduce((sum,m)=>sum+(m.slides?.length||0),0);
   const kicker=make('div','hero-kicker');adding(kicker,make('span','status-dot'),make('span','eyebrow','QA LAB / учебная лаборатория'));
-  const title=make('h1','hero-title');adding(title,make('span','','Тестирование'),make('span','hero-title-bottom','ПО.'));
-  adding(info,kicker,title,make('p','hero-intro','От первой проверки до полного цикла: презентации по тестированию, которые можно читать и показывать прямо в браузере.'));
+  const title=make('h1','hero-title','Тестирование ПО');
+  adding(info,adding(make('div','hero-heading'),kicker,title),adding(make('div','hero-description'),make('p','hero-intro','От первой проверки до полного цикла: презентации, схемы и практические задания по тестированию.')));
   const actions=make('div','hero-actions');
   if(course[0]?.slides?.length) actions.append(link(dest(course[0],1),'primary','Начать курс  ↗'));
   const resume=getStore('qa-edition-resume',null);
@@ -81,7 +78,7 @@ function home(){
   if(resumeMod?.slides?.[resume?.n-1]) actions.append(link(dest(resumeMod,resume.n),'hero-resume','Продолжить с блока '+resumeMod.id+'  →'));
   const ai=course.find(m=>m.id==='11');
   if(ai) actions.append(link(dest(ai),'secondary','Новый блок: ИИ в работе  ↗'));
-  adding(info,actions);
+  info.querySelector('.hero-description').append(actions);
   const hero=adding(make('section','hero'),info,art);
   const summary=make('div','home-bar');
   adding(summary,make('span','eyebrow','Программа обучения'),make('span','meta',course.length+' '+plural(course.length,['блок','блока','блоков'])+' / '+total+' '+plural(total,['слайд','слайда','слайдов'])));
@@ -94,7 +91,7 @@ function home(){
     const grid=make('div','module-grid');
     g.mods.forEach(mod=>{
       const card=link(dest(mod),'module-card','');
-      const meta=adding(make('div','module-top'),make('span','module-number',mod.id),make('span','card-arrow','↗'));
+      const meta=adding(make('div','module-top'),make('span','module-number',mod.id),make('span','module-top-label','Учебный блок'),make('span','card-arrow','↗'));
       adding(card,meta,make('h3','',moduleName(mod)),lab?.cover(mod.id,true),make('p','module-card-meta',stats(mod)));
       grid.append(card);
     });
@@ -123,7 +120,9 @@ function outline(mod,n=0){
 }
 function modulePage(mod){
  const intro=make('div','module-lead');
- adding(intro,make('p','eyebrow','Программа / Блок '+mod.id),make('h1','module-title',moduleName(mod)));
+ const cover=lab?.cover(mod.id);
+ const heading=make('div','chapter-heading');
+ adding(heading,make('p','eyebrow','Программа / Блок '+mod.id),make('h1','module-title',moduleName(mod)));
  if(mod.subtitle && mod.subtitle!==mod.title) intro.append(make('p','module-subtitle',mod.subtitle));
  if(Array.isArray(mod.topics)&&mod.topics.some(t=>typeof t==='string')){const topics=make('ul','module-topics');mod.topics.filter(t=>typeof t==='string').slice(0,10).forEach(topic=>topics.append(make('li','',topic)));intro.append(topics);}
  const slides=mod.slides||[];
@@ -132,7 +131,7 @@ function modulePage(mod){
   const next=Math.max(1,Math.min(slides.length,progress[mod.id]?.last||1));
   adding(a,link(dest(mod,next),'primary',next>1?'Продолжить  ↗':'Открыть слайд 01  ↗'),link(dest(mod,1,'present'),'secondary','Показ слайдов'),link(dest(mod,1,'read'),'secondary','Читать целиком'));
  }
- intro.append(a);
+ adding(intro,heading,cover,adding(make('div','chapter-description'),...Array.from(intro.children),a));
  const toc=adding(make('section','module-outline'),adding(make('div','module-outline-head'),make('h2','','Содержание'),make('span','meta',stats(mod))),outline(mod));
  return [breadcrumb(mod),intro,toc];
 }
@@ -207,7 +206,8 @@ function article(mod,n){
  const kind=['cover','agenda','practice','reference','diagram'].includes(data?.kind)?' kind-'+data.kind:'';
  const key=mod.id+'/'+n;
  const def=lab?.specs[key];
- const header=adding(make('header','slide-heading'),make('p','eyebrow','БЛОК '+mod.id+' / СЛАЙД '+label(n)),make('h1','slide-title',slideName(data,n-1)));
+ const slideIndex=make('span','slide-index',label(n));slideIndex.setAttribute('aria-hidden','true');
+ const header=adding(make('header','slide-heading'),slideIndex,adding(make('div','slide-heading-copy'),make('p','eyebrow','Блок '+mod.id+' / Слайд '+label(n)),make('h1','slide-title',slideName(data,n-1))));
  const content=make('div','slide-content');
  const visual=make('div','lab-visual');
  const visualBody=make('div','lab-visual-body');
