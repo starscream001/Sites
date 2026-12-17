@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f4ec">
+  <meta name="description" content="Десять учебных блоков по тестированию ПО: от основ до полного цикла и карьеры.">
+  <title>QA / Практикум по тестированию</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem('qa-edition-theme')||''}catch(e){}</script>
+  <script defer src="./data.js"></script>
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main-content">К содержанию</a>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a href="#/" class="identity" aria-label="QA / Практикум, на главную"><span class="identity-mark">QA<span>.</span></span><span class="identity-label">Практикум<br>по тестированию</span></a>
+      <div class="mast-actions">
+        <button id="search-open" class="toolbar-btn" aria-label="Поиск по курсу" aria-keyshortcuts="Control+K Meta+K" title="Поиск по курсу (Ctrl / ⌘ + K)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 5 5"/></svg><span>Поиск</span><kbd>⌘ K</kbd></button>
+        <button id="theme-toggle" class="toolbar-btn icon-btn" aria-label="Сменить тему" title="Сменить тему"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3M4.9 4.9 7 7m10 10 2.1 2.1m0-14.2L17 7M7 17l-2.1 2.1"/></svg></button>
+      </div>
+    </div>
+  </header>
+  <main id="main-content" tabindex="-1">
+    <div id="view" class="page"><p class="loading">Загружаем содержание курса…</p></div>
+    <noscript><p class="loading">Для навигации по презентациям включите JavaScript в браузере.</p></noscript>
+  </main>
+  <footer class="site-footer"><span>QA<span class="footer-dot">.</span> Практикум по тестированию</span><a href="#/">Все блоки <span aria-hidden="true">↗</span></a></footer>
+  <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-title">
+    <div class="search-head"><div><p class="eyebrow">Навигация по материалам</p><h2 id="search-title">Поиск по курсу</h2></div><button id="search-close" class="toolbar-btn icon-btn close-btn" aria-label="Закрыть поиск">×</button></div>
+    <label for="search-input" class="sr-only">Название темы или слово со слайда</label>
+    <input id="search-input" type="search" placeholder="Например, регрессия или SQL…" autocomplete="off">
+    <div id="search-results" class="search-results"></div>
+  </dialog>
+</body>
+</html>
