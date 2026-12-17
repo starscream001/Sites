@@ -1,5 +1,6 @@
 (() => {
 'use strict';
+const lab = window.QA_LAB;
 const course = Array.isArray(window.QA_COURSE) ? window.QA_COURSE : [];
 const view = document.querySelector('#view');
 const main = document.querySelector('#main-content');
@@ -8,7 +9,7 @@ const search = document.querySelector('#search-input');
 const results = document.querySelector('#search-results');
 const root = document.documentElement;
 const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const scheme = window.matchMedia('(prefers-color-scheme: dark)');
+
 const make = (tag, name, value) => {
   const node = document.createElement(tag); if(name) node.className=name;
   if(value!==undefined) node.textContent=String(value); return node;
@@ -19,20 +20,20 @@ const putStore=(key,value) => {try{localStorage.setItem(key,JSON.stringify(value
 const progress = getStore('qa-edition-progress', {});
 let current = {}, first = true;
 const label = (n) => String(n).padStart(2,'0');
-function themeName(){return root.dataset.theme || (scheme.matches?'dark':'light')}
+function themeName(){return root.dataset.theme || 'dark'}
 function updateTheme(){
   const dark=themeName()==='dark';
   const el=document.querySelector('#theme-toggle');
   const value=dark?'Включить светлую тему':'Включить тёмную тему';
   el.setAttribute('aria-label',value); el.title=value;
-  document.querySelector('meta[name=theme-color]').content=dark?'#181c1a':'#f5f4ec';
+  document.querySelector('meta[name=theme-color]').content=dark?'#0b1016':'#f6f8fa';
 }
 document.querySelector('#theme-toggle').addEventListener('click',()=>{
   root.dataset.theme=themeName()==='dark'?'light':'dark';
   try{localStorage.setItem('qa-edition-theme',root.dataset.theme)}catch{}
   updateTheme();
 });
-scheme.addEventListener?.('change',updateTheme);
+
 updateTheme();
 const link=(href, cls, value) => {const node=make('a',cls,value);node.href=href;return node};
 const btn=(cls, value, click) => {const n=make('button',cls,value);n.type='button';n.onclick=click;return n};
@@ -69,7 +70,7 @@ function home(){
   const art=make('div','hero-art');art.innerHTML=diagram;
   const info=make('div','hero-copy');
   const total=course.reduce((sum,m)=>sum+(m.slides?.length||0),0);
-  const kicker=make('div','hero-kicker');adding(kicker,make('span','status-dot'),make('span','eyebrow','Учебный курс / QA'));
+  const kicker=make('div','hero-kicker');adding(kicker,make('span','status-dot'),make('span','eyebrow','QA LAB / учебная лаборатория'));
   const title=make('h1','hero-title');adding(title,make('span','','Тестирование'),make('span','hero-title-bottom','ПО.'));
   adding(info,kicker,title,make('p','hero-intro','От первой проверки до полного цикла: презентации по тестированию, которые можно читать и показывать прямо в браузере.'));
   const actions=make('div','hero-actions');
@@ -91,7 +92,7 @@ function home(){
     g.mods.forEach(mod=>{
       const card=link(dest(mod),'module-card','');
       const meta=adding(make('div','module-top'),make('span','module-number',mod.id),make('span','card-arrow','↗'));
-      adding(card,meta,make('h3','',moduleName(mod)),make('p','module-card-meta',stats(mod)));
+      adding(card,meta,make('h3','',moduleName(mod)),lab?.cover(mod.id,true),make('p','module-card-meta',stats(mod)));
       grid.append(card);
     });
     adding(stack,header,grid);section.append(stack);
@@ -136,7 +137,8 @@ function isLocal(value){
  if(typeof value!=='string' || !/^(?:\.\/)?assets\/[\w%.\/-]+$/u.test(value)) return false;
  try {const path=decodeURIComponent(value);return !path.split('/').some(x=>x==='..') && !path.includes('\\')} catch {return false}
 }
-const imageOpen=(url)=>{if(isLocal(url)) {const win=window.open(url,'_blank','noopener,noreferrer'); if(win) win.opener=null}};
+const courseAsset=(url)=>root.dataset.courseRoot==='repo'?'./presentations/'+url.replace(/^\.\//,''):url;
+const imageOpen=(url)=>{if(isLocal(url)) {const win=window.open(courseAsset(url),'_blank','noopener,noreferrer'); if(win) win.opener=null}};
 function paragraphs(block){
  let list=block.paragraphs;
  if(!Array.isArray(list)) list=block.text?[{text:block.text,level:0}]:[];
@@ -145,6 +147,12 @@ function paragraphs(block){
  const addText=(node,record,value)=>{
   if(typeof record.href==='string' && /^https?:\/\//i.test(record.href)){
    try{const parsed=new URL(record.href);if(!parsed.username&&!parsed.password){const external=link(parsed.href,'',value);external.target='_blank';external.rel='noopener noreferrer';node.append(external);return node;}}catch{}
+  }
+  if (!/^https?:/i.test(value) && !value.includes('\n') && !/[{}<>]/.test(value)) {
+   const split=value.match(/^(.{2,48}?)\s+(?:[—–]|-)\s+(.+)$/) || value.match(/^([A-ZА-ЯЁ][^:;.!?]{1,37}):\s+(.+)$/);
+   if(split && !/^https?$/i.test(split[1])) {
+     node.append(make('strong','lab-term',split[1]),value.slice(split[1].length));return node;
+   }
   }
   node.textContent=value;return node;
  };
@@ -168,7 +176,7 @@ function paintBlock(block){
  if(!block || typeof block!=='object') return null;
  if(block.type==='image'){
    if(!isLocal(block.src)) return null;
-   const im=make('img');im.src=block.src;im.alt=block.alt||'Иллюстрация из презентации';im.loading='lazy';im.decoding='async';
+   const im=make('img');im.src=courseAsset(block.src);im.alt=block.alt||'Иллюстрация из презентации';im.loading='lazy';im.decoding='async';
    im.addEventListener('error',()=>{const el=im.closest('figure');el?.classList.add('media-failure');im.replaceWith(make('p','','Не удалось загрузить иллюстрацию.'));});
    const open=btn('figure-open','Увеличить ↗',()=>imageOpen(block.src));open.setAttribute('aria-label','Увеличить иллюстрацию (откроется новая вкладка)');
    return adding(make('figure','slide-figure'),im,open);
@@ -193,15 +201,50 @@ function paintBlock(block){
 }
 function article(mod,n){
  const data=mod.slides[n-1];const blocks=Array.isArray(data?.blocks)?data.blocks:[];
- const header=adding(make('header','slide-heading'),make('p','eyebrow','Блок '+mod.id+' / Слайд '+label(n)),make('h1','slide-title',slideName(data,n-1)));
- const body=make('div','slide-content');
+ const kind=['cover','agenda','practice','reference','diagram'].includes(data?.kind)?' kind-'+data.kind:'';
+ const key=mod.id+'/'+n;
+ const def=lab?.specs[key];
+ const header=adding(make('header','slide-heading'),make('p','eyebrow','БЛОК '+mod.id+' / СЛАЙД '+label(n)),make('h1','slide-title',slideName(data,n-1)));
+ const content=make('div','slide-content');
+ const visual=make('div','lab-visual');
+ const visualBody=make('div','lab-visual-body');
+ const source=[];
+ const isProtected=mod.id==='02';
  const normalized = s => String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
+ const mark=(node,b)=>{
+   if(node && b.type==='image' && !isProtected) {
+      node.classList.add('lab-source-media');
+      if(b.width && b.height && b.height > b.width*1.1) node.classList.add('lab-source-tall');
+   }
+   return node;
+ };
  blocks.forEach(b=>{
    if(b?.type==='text' && b.role==='title' && Array.isArray(b.paragraphs) && normalized(b.paragraphs.map(p=>p?.text??p).join(' '))===normalized(data.title)) return;
-   const node=paintBlock(b);if(node?.childNodes.length)body.append(node);
+   const node=paintBlock(b);if(!node || !node.childNodes.length)return;
+   if(b?.type==='image' && def){source.push(mark(node,b));return;}
+   content.append(mark(node,b));
  });
- const kind=['cover','agenda','practice','reference','diagram'].includes(data?.kind)?' kind-'+data.kind:'';
- return adding(make('article','slide-article'+kind),header,body);
+ let tip;
+ if(key==='01/8'){
+   tip=adding(make('aside','lab-note'),make('div','lab-kicker','КЛЮЧЕВАЯ МЫСЛЬ'),make('strong','','QA улучшает процесс. QC проверяет качество продукта.'),make('p','','Тестирование даёт команде сведения о том, как работает продукт.'));
+ }
+ if(def) visualBody.append(lab.diagram(def,{make,adding}));
+ else if(kind.trim()==='kind-cover') {const cover=lab?.cover(mod.id);if(cover)visualBody.append(cover);}
+ if(visualBody.childNodes.length){
+   visual.append(visualBody);
+   if(source.length){
+     const details=make('details','lab-source-toggle');
+     details.append(make('summary','','Схема или картинка из исходной презентации'));
+     adding(details,...source);visual.append(details);
+   }
+ }
+ if(tip)content.prepend(tip);
+ const hasVisual=!!visual.childNodes.length, hasContent=!!content.childNodes.length;
+ const article=make('article','slide-article'+kind+(hasVisual?' has-lab-visual':'')+(isProtected?' protected-media':''));
+ const body=make('div','lab-slide-grid'+(hasVisual&&hasContent?' split':''));
+ if(hasVisual)body.append(visual);
+ if(hasContent)body.append(content);
+ return adding(article,header,body);
 }
 function topSlideControls(mod,n,mode){
  const toolbar=make('div','slide-toolbar');
@@ -296,7 +339,7 @@ document.querySelector('#search-open').onclick=openSearch;
 document.querySelector('#search-close').onclick=()=>dialog.close();
 dialog.addEventListener('click',e=>{if(e.target===dialog){const rect=dialog.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close()}});
 search.addEventListener('input',searchRender);
-search.addEventListener('keydown',e=>{if(e.key==='Enter'){const hit=results.querySelector('.search-hit');if(hit){e.preventDefault();hit.click()}}});
+search.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();dialog.close();return;}if(e.key==='Enter'){const hit=results.querySelector('.search-hit');if(hit){e.preventDefault();hit.click()}}});
 document.addEventListener('keydown', e=>{
  if ((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='k'){e.preventDefault();openSearch();return;}
  if (dialog.open||!current.n||current.mode==='read'||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||e.target.closest?.('input,textarea,select,[contenteditable],.table-scroll')) return;
