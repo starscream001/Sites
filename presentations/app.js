@@ -43,7 +43,8 @@ const moduleName = m => String(m.title || 'Учебный блок').replace(/^�
 const groups = [
   {name:'Основа',en:'01 / FOUNDATION',ids:[0,1,2,3],desc:'Базовые понятия, платформы, процессы и тест-дизайн.'},
   {name:'Инструменты',en:'02 / TOOLKIT',ids:[4,5,6,7],desc:'Нефункциональное тестирование, API, данные и автоматизация.'},
-  {name:'Практика',en:'03 / PRACTICE',ids:[8,9],desc:'Тестирование от начала до конца и профессиональный рост.'}
+  {name:'Практика',en:'03 / PRACTICE',ids:[8,9],desc:'Тестирование от начала до конца и профессиональный рост.'},
+  {name:'ИИ в работе',en:'04 / AI LAB',ids:[10],desc:'Агенты, SDD и практический сценарий от спецификации до проверок.'}
 ];
 const diagram = `<svg viewBox="0 0 400 288" xmlns="http://www.w3.org/2000/svg" fill="none" role="img" aria-label="Схема маршрута от требования до результата">
 <defs><pattern id="dots" width="22" height="22" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="1.2" fill="currentColor" opacity=".22"/></pattern></defs>
@@ -78,13 +79,15 @@ function home(){
   const resume=getStore('qa-edition-resume',null);
   const resumeMod=course.find(m=>String(m.id)===String(resume?.id));
   if(resumeMod?.slides?.[resume?.n-1]) actions.append(link(dest(resumeMod,resume.n),'hero-resume','Продолжить с блока '+resumeMod.id+'  →'));
+  const ai=course.find(m=>m.id==='11');
+  if(ai) actions.append(link(dest(ai),'secondary','Новый блок: ИИ в работе  ↗'));
   adding(info,actions);
   const hero=adding(make('section','hero'),info,art);
   const summary=make('div','home-bar');
   adding(summary,make('span','eyebrow','Программа обучения'),make('span','meta',course.length+' '+plural(course.length,['блок','блока','блоков'])+' / '+total+' '+plural(total,['слайд','слайда','слайдов'])));
   const section=adding(make('section','module-index'),summary);
   const activeGroups=groups.map(g=>({...g,mods:g.ids.map(i=>course[i]).filter(Boolean)})).filter(g=>g.mods.length);
-  if(course.length>10) activeGroups.push({name:'Дополнительно',en:'04 / EXTRA',desc:'Дополнительные материалы курса.',mods:course.slice(10)});
+  if(course.length>11) activeGroups.push({name:'Дополнительно',en:'05 / EXTRA',desc:'Дополнительные материалы курса.',mods:course.slice(11)});
   activeGroups.forEach(g=>{
     const stack=make('section','track');
     const header=adding(make('div','track-heading'),make('p','eyebrow',g.en),make('h2','',g.name),make('p','',g.desc));
