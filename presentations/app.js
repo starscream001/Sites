@@ -212,7 +212,9 @@ function article(mod,n){
  const visual=make('div','lab-visual');
  const visualBody=make('div','lab-visual-body');
  const source=[];
+ let articleSource;
  const isProtected=mod.id==='02';
+ const visualRevision=['01/8','02/26','02/29','02/30'].includes(key);
  const normalized = s => String(s||'').trim().replace(/\s+/g,' ').toLowerCase();
  const mark=(node,b)=>{
    if(node && b.type==='image' && !isProtected) {
@@ -227,27 +229,23 @@ function article(mod,n){
    if(b?.type==='image' && def){source.push(mark(node,b));return;}
    content.append(mark(node,b));
  });
- let tip;
- if(key==='01/8'){
-   tip=adding(make('aside','lab-note'),make('div','lab-kicker','КЛЮЧЕВАЯ МЫСЛЬ'),make('strong','','QA улучшает процесс. QC проверяет качество продукта.'),make('p','','Тестирование даёт команде сведения о том, как работает продукт.'));
- }
  if(def) visualBody.append(lab.diagram(def,{make,adding}));
  else if(kind.trim()==='kind-cover') {const cover=lab?.cover(mod.id);if(cover)visualBody.append(cover);}
  if(visualBody.childNodes.length){
    visual.append(visualBody);
    if(source.length){
      const details=make('details','lab-source-toggle');
-     details.append(make('summary','','Схема или картинка из исходной презентации'));
-     adding(details,...source);visual.append(details);
+     details.append(make('summary','',key==='02/30'?'Архив · исходная таблица совместимости':'Иллюстрация из исходной презентации'));
+     adding(details,...source);
+     if(!visualRevision)visual.append(details);else articleSource=details;
    }
  }
- if(tip)content.prepend(tip);
  const hasVisual=!!visual.childNodes.length, hasContent=!!content.childNodes.length;
- const article=make('article','slide-article'+kind+(hasVisual?' has-lab-visual':'')+(isProtected?' protected-media':''));
+ const article=make('article','slide-article'+kind+(hasVisual?' has-lab-visual':'')+(isProtected?' protected-media':'')+(visualRevision?' lab-visual-revision visual-'+key.replace('/','-'):''));
  const body=make('div','lab-slide-grid'+(hasVisual&&hasContent?' split':''));
  if(hasVisual)body.append(visual);
  if(hasContent)body.append(content);
- return adding(article,header,body);
+ return adding(article,header,body,articleSource);
 }
 function topSlideControls(mod,n,mode){
  const toolbar=make('div','slide-toolbar');

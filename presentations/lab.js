@@ -11,7 +11,10 @@ const specs = {
 '11/21':['flow','Первые четыре недели',[['01','Выбрать задачу и замерить базу.'],['02','Делать черновики и мерить ревью.'],['03','Дать агенту одну ограниченную задачу.'],['04','Сопоставить пользу и цену ошибок.']]],
 '11/22':['flow','Лабораторная работа',[['План','Связать проверки с критериями.'],['Стенд','Снять наблюдаемые результаты.'],['Тест','Запустить один UI и один API smoke.'],['Разбор','Сопоставить выводы человека и ИИ.']]],
 
-'01/8':['stack','Три уровня работы с качеством',[['QA','Обеспечение качества','Процессы, профилактика дефектов и улучшения в команде.'],['QC','Контроль качества','Соответствие продукта требованиям и критериям.'],['TEST','Тестирование','Проверки продукта, наблюдения и сообщения о дефектах.']]],
+'01/8':['quality','Три разных вопроса',[['QA','Обеспечение качества','Как не допустить дефект?', 'compass'],['QC','Контроль качества','Соответствует ли продукт требованиям?', 'gauge'],['TEST','Тестирование','Что происходит при проверке?', 'check']]],
+'02/26':['architecture','Путь запроса к данным',[['01 · UI','Браузер','Показывает корзину','screen',''],['02 · API','Сервер','Применяет правила','server','HTTP'],['03 · DATA','База данных','Хранит состояние','database','SQL']]],
+'02/29':['market','Россия · ноябрь 2026',[]],
+'02/30':['compat','Один сценарий, два способа показа',[['БАЗОВЫЙ','Без анимации','Следующий слайд открывается сразу.'],['УЛУЧШЕННЫЙ','С анимацией','Следующий слайд открывается с переходом.']]],
 '01/13':['flow','Как выглядит проверка',[['Требование','Что должно происходить?'],['Проверка','Что происходит в заданных условиях?'],['Результат','Совпало ли ожидаемое с фактическим?']]],
 '01/17':['compare','Из наблюдения в баг-репорт',[['Ожидание','Опиши правильный результат.'],['Факт','Запиши то, что увидел.'],['Воспроизведение','Приложи шаги, окружение и свидетельство.']]],
 '01/20':['matrix','На что смотрим при оценке качества',[['Функциональность','Выполняет ли продукт нужные задачи?'],['Надёжность','Что происходит при сбоях?'],['Производительность','Как быстро работает и сколько ресурсов требует?'],['Удобство','Может ли человек выполнить задачу без лишних усилий?']]],
@@ -76,11 +79,95 @@ function cover(n, card = false){
  const shapes='<g stroke="currentColor" opacity=".13" fill="none">'+grid+'</g><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/><path d="M33 35v-15h20m546 0h20v15M33 213v15h20m546 0h20v-15" opacity=".45"/></g>';
  el.append(svg(shapes)); if(!card){const meta=document.createElement('div');meta.className='lab-cover-legend';const k=document.createElement('b');k.textContent=c[0];const v=document.createElement('span');v.textContent=c[1];meta.append(k,v);el.append(meta);}return el;
 }
+const browserSource='https://gs.statcounter.com/browser-market-share/';
+const browserSets=[
+ ['Все платформы','all',[['Chrome',49.04],['Яндекс Браузер',29.52],['Safari',6.31],['Opera',5.25],['Edge',4.74],['Firefox',4.00]]],
+ ['Компьютеры','desktop',[['Chrome',46.25],['Яндекс Браузер',32.47],['Edge',6.87],['Opera',6.59],['Firefox',5.49],['Safari',1.73]]],
+ ['Телефоны','mobile',[['Chrome',55.68],['Яндекс Браузер',22.69],['Safari',16.35],['Opera',2.27],['Samsung Internet',1.78],['Firefox',0.78]]],
+];
+const icons={
+ screen:'<rect x="3" y="5" width="26" height="20" rx="3"/><path d="M3 11h26M8 8h.1m3 0h.1m3 0h.1M11 29h10m-5-4v4"/>',
+ server:'<rect x="4" y="5" width="24" height="10" rx="2"/><rect x="4" y="17" width="24" height="10" rx="2"/><path d="M9 10h.1m0 12h.1m7-12h7m-7 12h7"/>',
+ database:'<ellipse cx="16" cy="8" rx="11" ry="4"/><path d="M5 8v15c0 2.2 5 4 11 4s11-1.8 11-4V8M5 15.5c0 2.2 5 4 11 4s11-1.8 11-4"/>',
+ arrows:'<path d="M4 11h23m-5-5 5 5-5 5m6 6H5m5-5-5 5 5 5"/>',
+ compass:'<circle cx="16" cy="16" r="12"/><path d="m20 12-2 7-6 2 2-7 6-2ZM16 3v3m0 20v3M3 16h3m20 0h3"/>',
+ gauge:'<path d="M6 25a12 12 0 1 1 20 0M9 25h14m-7-9 6-5M6 17h3m14 0h3M16 8v3"/><circle cx="16" cy="17" r="2"/>',
+ check:'<rect x="5" y="5" width="22" height="22" rx="4"/><path d="m10 16 4 4 8-9"/>',
+};
+function labIcon(name){
+ const el=document.createElementNS('http://www.w3.org/2000/svg','svg');el.setAttribute('viewBox','0 0 32 32');el.setAttribute('class','lesson-icon');el.setAttribute('aria-hidden','true');el.setAttribute('stroke','currentColor');el.setAttribute('fill','none');el.setAttribute('stroke-width','1.65');el.setAttribute('stroke-linecap','round');el.setAttribute('stroke-linejoin','round');el.innerHTML=icons[name]||'';return el;
+}
+function customDiagram(type,fig,items,make,adding){
+ if(type==='quality'){
+  const rack=make('ol','quality-rack');
+  items.forEach(([codeName,title,detail,icon])=>{
+   const symbol=adding(make('div','lesson-symbol'),labIcon(icon));
+   const copy=adding(make('div','lesson-copy'),make('span','quality-code',codeName),make('strong','',title),make('p','',detail));
+   rack.append(adding(make('li','quality-row'),symbol,copy));
+  });
+  return adding(fig,rack);
+ }
+ if(type==='architecture'){
+  const chain=make('ol','architecture-chain');
+  items.forEach(([codeName,title,detail,symbol,edge])=>{
+   if(edge)chain.append(adding(make('li','architecture-edge'),labIcon('arrows'),make('span','',edge)));
+   const node=make('li','arch-node');
+   adding(node,adding(make('div','lesson-symbol'),labIcon(symbol)),make('span','quality-code',codeName),make('strong','',title),make('span','arch-detail',detail));
+   chain.append(node);
+  });
+  return adding(fig,chain);
+ }
+ if(type==='market'){
+  const toolbar=make('div','market-tabs');toolbar.setAttribute('role','group');toolbar.setAttribute('aria-label','Платформа статистики');
+  const chart=make('div','market-chart');
+  const source=make('a','chart-source','Источник: Statcounter Global Stats ↗');source.target='_blank';source.rel='noopener noreferrer';
+  const status=make('p','sr-only');status.setAttribute('aria-live','polite');
+  const buttons=browserSets.map(([label],i)=>{
+   const b=make('button','market-tab',label);b.type='button';
+   b.addEventListener('click',()=>draw(i));toolbar.append(b);return b;
+  });
+  const fmt=new Intl.NumberFormat('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2});
+  function draw(i){
+   const [name,path,rows]=browserSets[i];
+   buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
+   const labels=adding(make('div','market-axis'),...['0','20','40','60 %'].map(x=>make('span','',x)));
+   labels.setAttribute('aria-hidden','true');chart.replaceChildren(labels);
+   const list=make('ol','market-list');
+   rows.forEach(([br,v],idx)=>{
+    const value=fmt.format(v)+' %';const meter=make('span','market-fill');meter.style.setProperty('--share',(v/60*100)+'%');
+    const track=adding(make('span','market-meter'+(idx<2?' top-share':'')),meter);track.setAttribute('aria-hidden','true');
+    list.append(adding(make('li','market-row'),make('span','market-name',br),track,make('strong','market-val',value)));
+   });
+   chart.append(list);
+   source.href=browserSource+path+'/russian-federation/#monthly-202611-202611-bar';
+   source.setAttribute('aria-label','Источник: Statcounter Global Stats, '+name+' (новая вкладка)');
+   status.textContent='Показаны данные: '+name;
+  }
+  draw(0);
+  return adding(fig,toolbar,status,chart,source);
+ }
+ if(type==='compat'){
+  const frames=make('div','compat-demo');
+  items.forEach(([status,title,detail],i)=>{
+   const frame=make('div','compat-frame '+(i?'compat-rich':'compat-basic'));
+   const bar=adding(make('div','compat-bar'),make('b'),make('b'),make('b'),make('span', '',i?'enhanced':'default'));
+   bar.setAttribute('aria-hidden','true');
+   const screen=adding(make('div','compat-screen'),make('span','compat-screen-title','Слайд 08'),make('div','compat-strip'),make('span','compat-next','Далее →'));
+   screen.setAttribute('aria-hidden','true');
+   const copy=adding(make('div','compat-copy'),make('span','quality-code',status),make('strong','',title),make('p','',detail));
+   adding(frame,bar,screen,copy);frames.append(frame);
+  });
+  return adding(fig,frames);
+ }
+ return null;
+}
+
 function diagram(def, {make, adding}){
  const [type,title,items]=def;
  const fig=make('figure','lab-figure lab-'+type);
- const caption=adding(make('figcaption','lab-caption'),make('span','lab-kicker','СХЕМА / '+({json:'JSON',table:'ТАБЛИЦА',form:'ИНТЕРФЕЙС',chart:'ГРАФИК'}[type]||'ПРАКТИКУМ')),make('h2','',title));
+ const caption=adding(make('figcaption','lab-caption'),make('span','lab-kicker','СХЕМА / '+({json:'JSON',table:'ТАБЛИЦА',form:'ИНТЕРФЕЙС',chart:'ГРАФИК',market:'ДАННЫЕ',architecture:'АРХИТЕКТУРА',compat:'СРАВНЕНИЕ'}[type]||'ПРАКТИКУМ')),make('h2','',title));
  fig.append(caption);
+ const custom=customDiagram(type,fig,items,make,adding);if(custom)return custom;
  if(type==='chart'){
   const graph=svg('<g fill="none" stroke="currentColor" opacity=".3"><path d="M60 30V194h536M60 63h536m-536 44h536m-536 44h536"/></g><path d="M75 48 565 184" stroke="currentColor" fill="none" opacity=".6" stroke-dasharray="7 8" stroke-width="3"/><path d="M75 48H152L218 68H310L365 118H428L485 153 565 184" stroke="currentColor" fill="none" stroke-width="4"/><g fill="currentColor" font-size="18" font-family="sans-serif"><text x="62" y="22">Остаток работы</text><text x="527" y="226">Время</text></g>','lab-chart-svg');
   graph.setAttribute('aria-hidden','false'); graph.setAttribute('role','img'); graph.setAttribute('aria-label','Плановая и фактическая линии остатка работы по ходу спринта.');fig.append(graph);
